@@ -37,13 +37,17 @@ for i in $(seq 1 30); do
     sleep 1
 done
 
-# Create database if it doesn't exist
-echo "Ensuring database '$DB_NAME' exists..."
-psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d postgres -tc \
-    "SELECT 1 FROM pg_database WHERE datname = '$DB_NAME'" | grep -q 1 || \
-    psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d postgres -c \
-    "CREATE DATABASE $DB_NAME"
-echo "Database ready."
+# Create database if it doesn't exist (Skip on Render since they provision it for us)
+if [ "${RENDER_DEPLOY:-}" != "true" ]; then
+    echo "Ensuring database '$DB_NAME' exists..."
+    psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d postgres -tc \
+        "SELECT 1 FROM pg_database WHERE datname = '$DB_NAME'" | grep -q 1 || \
+        psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d postgres -c \
+        "CREATE DATABASE $DB_NAME"
+    echo "Database ready."
+else
+    echo "Running on Render.com. Database provisioning is handled by infrastructure."
+fi
 
 # Start the application (creates tables via lifespan)
 echo "Starting the wallet service..."
