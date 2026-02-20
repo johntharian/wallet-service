@@ -1,0 +1,40 @@
+services:
+  # ── PostgreSQL Database ────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: wallet-db
+    environment:
+      POSTGRES_USER: wallet_user
+      POSTGRES_PASSWORD: wallet_pass
+      POSTGRES_DB: wallet_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet_user -d wallet_db"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  # ── Wallet Service Application ─────────────────────
+  app:
+    build: .
+    container_name: wallet-service
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://wallet_user:wallet_pass@postgres:5432/wallet_db"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: wallet_user
+      DB_PASS: wallet_pass
+      DB_NAME: wallet_db
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
