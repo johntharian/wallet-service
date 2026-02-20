@@ -6,13 +6,14 @@ A internal wallet service for managing virtual currency (Gold Coins, Diamonds, L
 
 ## Table of Contents
 
-- [Quick Start (Docker)](#-quick-start-docker)
-- [API Endpoints](#-api-endpoints)
-- [Architecture](#-architecture)
-- [Concurrency Strategy](#-concurrency-strategy)
-- [Idempotency](#-idempotency)
-- [Seed Data](#-seed-data)
-- [Running Tests](#-running-tests)
+- [Quick Start (Docker)](#quick-start-docker)
+- [API Endpoints](#api-endpoints)
+- [Technology Choices](#technology-choices)
+- [Architecture](#architecture)
+- [Concurrency Strategy](#concurrency-strategy)
+- [Idempotency](#idempotency)
+- [Seed Data](#seed-data)
+- [Running Tests](#running-tests)
 
 ---
 
@@ -146,6 +147,19 @@ curl http://localhost:8000/api/v1/wallets/user_alice/balance
 # Get Alice's transaction history
 curl http://localhost:8000/api/v1/wallets/user_alice/transactions?page=1&page_size=10
 ```
+
+---
+
+## Technology Choices
+
+| Component     | Choice                 | Why                                                                                          |
+|---------------|------------------------|---------------------------------------------------------------------------------------------|
+| **Language**  | Python 3.12            | Rapid development, rich ecosystem, native async support                                     |
+| **Framework** | FastAPI                | Async-first, automatic OpenAPI docs, Pydantic validation, high performance.                 |
+| **ORM**       | SQLAlchemy 2.0 (async) | Industry standard, supports `SELECT ... FOR UPDATE`, mature migration capabilities          |
+| **Database**  | PostgreSQL 16          | Gold-standard for ACID compliance, row-level locking, advisory locks, excellent concurrency |
+| **Driver**    | asyncpg                | Fastest PostgreSQL driver for Python, native async support                                  |
+| **Container** | Docker + Compose       | One-command deployment, reproducible environments across machines                           | 
 
 ---
 
